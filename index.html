@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>Proxy List</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <h1 class="mb-4 text-center">Proxy List</h1>
+
+    <h3>MTPROTO</h3>
+    <div id="mtproto-list" class="row g-3 mb-5"></div>
+
+    <h3>SOCKS5</h3>
+    <div id="socks-list" class="row g-3"></div>
+  </div>
+
+<script>
+const apiBase = 'https://mtpro.xyz/api/';
+
+function createCard(title, connectUrl, textToCopy) {
+  const col = document.createElement('div');
+  col.className = 'col-md-4';
+
+  const card = document.createElement('div');
+  card.className = 'card shadow-sm';
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+
+  const h5 = document.createElement('h5');
+  h5.className = 'card-title';
+  h5.innerText = title;
+
+  const qr = document.createElement('canvas');
+  const qrObj = new QRious({
+    element: qr,
+    value: connectUrl,
+    size: 140
+  });
+
+  const connectBtn = document.createElement('a');
+  connectBtn.href = connectUrl;
+  connectBtn.className = 'btn btn-success w-100 mt-2';
+  connectBtn.innerText = 'اتصال';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'btn btn-secondary w-100 mt-2';
+  copyBtn.innerText = 'کپی';
+  copyBtn.onclick = () => navigator.clipboard.writeText(textToCopy);
+
+  body.append(h5, qr, connectBtn, copyBtn);
+  card.append(body);
+  col.append(card);
+  return col;
+}
+
+async function loadMtproto() {
+  // برای تست بدون API واقعی می‌توان از console.log استفاده کرد
+  const res = await fetch(apiBase + '?type=mtproto');
+  const data = await res.json();
+  const list = document.getElementById('mtproto-list');
+  data.forEach(p => {
+    const url = `tg://proxy?server=${p.host}&port=${p.port}&secret=${p.secret}`;
+    const card = createCard(`${p.host}:${p.port}`, url, url);
+    list.append(card);
+  });
+}
+
+async function loadSocks() {
+  const res = await fetch(apiBase + '?type=socks');
+  const data = await res.json();
+  const list = document.getElementById('socks-list');
+  data.forEach(p => {
+    const url = `socks5://${p.ip}:${p.port}`;
+    const card = createCard(`${p.ip}:${p.port}`, url, url);
+    list.append(card);
+  });
+}
+
+loadMtproto();
+loadSocks();
+</script>
+</body>
+</html>
